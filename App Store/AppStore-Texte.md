@@ -20,7 +20,7 @@
 >
 > SO FUNKTIONIERT'S
 >
-> Beim Öffnen zoomt die Kamera automatisch rein – wie es sich gehört. Mit einem Tipp wechselst du zwischen drei Stufen: 5× (dezent verpixelt), 10× (ordentlich grieselig) und MAX (das absolute Maximum deines iPhones, bis 25×). Schärfe wird überbewertet.
+> Beim Öffnen zoomt die Kamera automatisch rein – wie es sich gehört. Mit einem Tipp wechselst du zwischen drei Stufen: 5× (dezent verpixelt), 10× (ordentlich grieselig) und MAX (das absolute Maximum deines iPhones, bis 25×). Oder du zoomst mit zwei Fingern stufenlos bis zum Anschlag. Schärfe wird überbewertet.
 >
 > FOTO & VIDEO
 >
@@ -29,11 +29,11 @@
 > BOOMER-FILTER
 >
 > Elf liebevoll gestaltete Filter für den authentischen Look:
-> – Finger drauf: der Klassiker, der Finger drückt von der Ecke auf die Linse
-> – Daumenfleck: fettiger Schmierer, als hätte niemand die Linse geputzt
-> – Linse halb: die Hand, die das halbe Bild verdeckt
-> – Handyhülle: die Klapphülle hängt mal wieder im Bild
-> – Dazu kräftige Farbfilter wie Sepia Senior, Schlager Warm, Kellerkalt, Fax Grau, Sonnenbank und Minzbonbon
+> – Opas Finger: der Klassiker, der Finger drückt von der Ecke auf die Linse
+> – Wurstfinger: fettiger Schmierer, als hätte niemand die Linse geputzt
+> – Halb verdeckt: die Hand, die das halbe Bild verdeckt
+> – Hülle im Weg: die Klapphülle hängt mal wieder im Bild
+> – Dazu kräftige Farbfilter wie Sepia Senior, Schlagersonne, Kellerkalt, Fax-Grau, Sonnenbank und Minzbonbon
 >
 > KALENDERSPRÜCHE, DIE PASSEN
 >
@@ -113,7 +113,7 @@ Primär: **Foto und Video** · Sekundär: **Unterhaltung**
 >
 > HOW IT WORKS
 >
-> The camera zooms in automatically when you open the app – as it should. Tap to cycle through three stages: 5× (subtly pixelated), 10× (properly grainy) and MAX (your iPhone's absolute limit, up to 25×). Sharpness is overrated.
+> The camera zooms in automatically when you open the app – as it should. Tap to cycle through three stages: 5× (subtly pixelated), 10× (properly grainy) and MAX (your iPhone's absolute limit, up to 25×). Or pinch with two fingers to zoom smoothly all the way to the limit. Sharpness is overrated.
 >
 > PHOTO & VIDEO
 >
@@ -121,7 +121,7 @@ Primär: **Foto und Video** · Sekundär: **Unterhaltung**
 >
 > BOOMER FILTERS
 >
-> Eleven lovingly crafted filters for that authentic look: a finger pressing onto the lens from the corner, a greasy thumb smudge, a hand covering half the frame, a phone-case flap in the shot – plus punchy color filters like Sepia Senior, Cozy Warm, Ice Cold and Faded Gray.
+> Eleven lovingly crafted filters for that authentic look: a finger pressing onto the lens from the corner, a greasy thumb smudge, a hand covering half the frame, a phone-case flap in the shot – plus punchy color filters like Sepia Senior, Schlager Glow, Ice Cold and Faxed Gray.
 >
 > QUOTES THAT FIT
 >
