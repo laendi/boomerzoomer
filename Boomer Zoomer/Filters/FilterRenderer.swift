@@ -284,19 +284,28 @@ nonisolated enum FilterRenderer {
             drawFinger(in: ctx, size: size, k: k)
 
         case .thumbSmear:
-            // Greasy diagonal smudge: two elongated, rotated soft blobs.
+            // Greasy diagonal smudge: several elongated, rotated soft blobs.
+            // Turned up so the grease reads clearly — bigger, denser, wider.
             smearBlob(in: ctx,
-                      center: CGPoint(x: 0.32 * w, y: 0.26 * h),
-                      radius: minDim * (0.24 + 0.15 * k),
-                      angle: -0.45, stretch: 1.9,
+                      center: CGPoint(x: 0.34 * w, y: 0.30 * h),
+                      radius: minDim * (0.34 + 0.20 * k),
+                      angle: -0.45, stretch: 2.1,
                       color: UIColor(red: 0.97, green: 0.93, blue: 0.87, alpha: 1),
-                      coreAlpha: 0.38 + 0.27 * k)
+                      coreAlpha: 0.58 + 0.32 * k)
             smearBlob(in: ctx,
-                      center: CGPoint(x: 0.48 * w, y: 0.38 * h),
-                      radius: minDim * (0.14 + 0.10 * k),
-                      angle: -0.45, stretch: 2.3,
+                      center: CGPoint(x: 0.50 * w, y: 0.42 * h),
+                      radius: minDim * (0.22 + 0.14 * k),
+                      angle: -0.45, stretch: 2.6,
                       color: UIColor(red: 0.94, green: 0.90, blue: 0.85, alpha: 1),
-                      coreAlpha: 0.22 + 0.18 * k)
+                      coreAlpha: 0.40 + 0.26 * k)
+            // A broad, faint haze tying the streaks together — that hazy
+            // "wiped with a greasy thumb" bloom over the whole corner.
+            smearBlob(in: ctx,
+                      center: CGPoint(x: 0.40 * w, y: 0.34 * h),
+                      radius: minDim * (0.42 + 0.22 * k),
+                      angle: -0.45, stretch: 1.7,
+                      color: UIColor(red: 0.96, green: 0.92, blue: 0.87, alpha: 1),
+                      coreAlpha: 0.20 + 0.16 * k)
 
         case .partialLens:
             // Curved dark occlusion from below — like a finger tip lying
@@ -395,13 +404,16 @@ nonisolated enum FilterRenderer {
         ctx.saveGState()
         ctx.addPath(path)
         ctx.clip()
-        // Base leather tone, darker toward the inner (right) edge.
+        // Base leather tone: fully OPAQUE so no light leaks through the flap,
+        // and near-black at the left/outer edge (the hinge side) so that side
+        // of the frame stays properly dark. It only lifts to a dark leather
+        // grey toward the inner (right) edge where it meets the photo.
         linearGradient(in: ctx,
                        from: CGPoint(x: 0, y: 0),
                        to:   CGPoint(x: cov, y: 0),
-                       stops: [(UIColor(red: 0.17, green: 0.15, blue: 0.14, alpha: 0.99), 0),
-                               (UIColor(red: 0.10, green: 0.09, blue: 0.08, alpha: 0.99), 0.7),
-                               (UIColor(red: 0.05, green: 0.04, blue: 0.04, alpha: 0.99), 1)],
+                       stops: [(UIColor(red: 0.02, green: 0.02, blue: 0.02, alpha: 1), 0),
+                               (UIColor(red: 0.06, green: 0.055, blue: 0.05, alpha: 1), 0.6),
+                               (UIColor(red: 0.10, green: 0.09, blue: 0.08, alpha: 1), 1)],
                        options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
         // Subtle vertical leather-grain banding.
         for i in stride(from: 0, to: Int(h), by: max(8, Int(h / 60))) {

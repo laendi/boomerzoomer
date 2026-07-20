@@ -26,16 +26,16 @@ nonisolated enum FilterType: String, CaseIterable, Identifiable, Codable {
         let de = code == "de"
         switch self {
         case .none:        return de ? "Kein Filter" : "No filter"
-        case .finger:      return de ? "Finger drauf" : "Finger on it"
-        case .caseFlap:    return de ? "Handyhülle" : "Phone case"
-        case .partialLens: return de ? "Linse halb" : "Half lens"
-        case .thumbSmear:  return de ? "Daumenfleck" : "Thumb smudge"
+        case .finger:      return de ? "Opas Finger" : "Grandpa's Finger"
+        case .caseFlap:    return de ? "Hülle im Weg" : "Case in the Way"
+        case .partialLens: return de ? "Halb verdeckt" : "Half Covered"
+        case .thumbSmear:  return de ? "Wurstfinger" : "Greasy Thumb"
         case .sepia:       return de ? "Sepia Senior" : "Sepia Senior"
-        case .warm:        return de ? "Schlager Warm" : "Cozy Warm"
+        case .warm:        return de ? "Schlagersonne" : "Schlager Glow"
         case .cool:        return de ? "Kellerkalt" : "Ice Cold"
-        case .faded:       return de ? "Fax Grau" : "Faded Gray"
-        case .sunny:       return de ? "Sonnenbank" : "Sunbed"
-        case .mint:        return de ? "Minzbonbon" : "Minty Fresh"
+        case .faded:       return de ? "Fax-Grau" : "Faxed Gray"
+        case .sunny:       return de ? "Sonnenbank" : "Tanning Bed"
+        case .mint:        return de ? "Minzbonbon" : "Mint Candy"
         }
     }
 

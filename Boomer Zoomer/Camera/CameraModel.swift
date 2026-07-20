@@ -16,7 +16,9 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate,
 
     // Observed by the UI
     private(set) var zoomFactor: CGFloat = 1.0
-    private(set) var zoomStageIndex: Int = 0   // start at 5× — subtly boomer, tap for more
+    // Tap cycles 5× → 10× → MAX. The *default* zoom on launch is NOT a stage
+    // but a random factor (see `desiredZoom`); the first tap jumps to 10×.
+    private(set) var zoomStageIndex: Int = 0
     private(set) var isReady = false
     private(set) var permissionDenied = false
     private(set) var flashOn = false
@@ -42,6 +44,10 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate,
     private var currentInput: AVCaptureDeviceInput?
     private var currentDevice: AVCaptureDevice?
     private var zoomObservation: NSKeyValueObservation?
+    /// The current logical zoom target (sessionQueue only). Starts at a random
+    /// "not-quite-boomer" factor and is updated by pinch and stage taps, so a
+    /// camera switch preserves whatever zoom the user last had.
+    private var desiredZoom: CGFloat = CGFloat.random(in: 1.9...3.5)
     private var position: AVCaptureDevice.Position = .back
     private var isConfigured = false
     private var didPlayIntro = false
@@ -93,7 +99,26 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate,
         zoomStageIndex = next
         sessionQueue.async { [weak self] in
             guard let self else { return }
-            self.rampOnQueue(to: self.stageTarget(next), rate: 6.0)
+            let target = self.stageTarget(next)
+            self.desiredZoom = target
+            self.rampOnQueue(to: target, rate: 6.0)
+        }
+    }
+
+    /// Absolute pinch-to-zoom: sets the zoom directly (clamped to the device
+    /// maximum). Used by the two-finger magnify gesture, which can push the
+    /// zoom all the way up to the hard cap.
+    func setZoom(_ factor: CGFloat) {
+        sessionQueue.async { [weak self] in
+            guard let self, let device = self.currentDevice else { return }
+            let maxZoom = min(device.activeFormat.videoMaxZoomFactor, Self.zoomHardCap)
+            let clamped = max(1, min(factor, maxZoom))
+            self.desiredZoom = clamped
+            do {
+                try device.lockForConfiguration()
+                device.videoZoomFactor = clamped
+                device.unlockForConfiguration()
+            } catch {}
         }
     }
 
@@ -185,6 +210,19 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate,
         recordStart = nil
     }
 
+    /// Configures the shared audio session to record video sound while letting
+    /// other apps' audio keep playing (`.mixWithOthers`). Called once, on the
+    /// session queue, before the capture session starts running.
+    private func configureAudioSession() {
+        let audio = AVAudioSession.sharedInstance()
+        do {
+            try audio.setCategory(.playAndRecord,
+                                  mode: .videoRecording,
+                                  options: [.mixWithOthers, .allowBluetoothHFP, .defaultToSpeaker])
+            try audio.setActive(true)
+        } catch {}
+    }
+
     private func setTorch(_ on: Bool) {
         guard let device = currentDevice, device.hasTorch else { return }
         do {
@@ -236,6 +274,13 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate,
     // MARK: - Session configuration (sessionQueue only)
 
     private func configureSession() {
+        // Take over audio-session management so opening the app does NOT stop
+        // whatever the user is already listening to (Music, podcasts, …).
+        // With the default automatic setup, adding the mic input activates a
+        // `.playAndRecord` session that interrupts other audio.
+        session.automaticallyConfiguresApplicationAudioSession = false
+        configureAudioSession()
+
         session.beginConfiguration()
         // .high supports both still capture and movie recording, so we can keep
         // one session for photo and video without reconfiguring presets.
@@ -275,13 +320,13 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate,
     }
 
     /// Dramatic auto-zoom intro: the preview starts at 1× and ramps
-    /// to the selected stage right after launch.
+    /// to the random default zoom right after launch.
     private func playIntroIfNeeded() {
         guard !didPlayIntro else { return }
         didPlayIntro = true
         sessionQueue.asyncAfter(deadline: .now() + 0.7) { [weak self] in
             guard let self else { return }
-            self.rampOnQueue(to: self.stageTarget(self.zoomStageIndex), rate: 2.2)
+            self.rampOnQueue(to: self.desiredZoom, rate: 2.2)
         }
     }
 
@@ -301,9 +346,7 @@ nonisolated final class CameraModel: NSObject, AVCapturePhotoCaptureDelegate,
         self.position = position
         observeZoom(device)
 
-        let initial: CGFloat = didPlayIntro
-            ? stageTarget(zoomStageIndex, device: device)
-            : 1.0
+        let initial: CGFloat = didPlayIntro ? desiredZoom : 1.0
         do {
             try device.lockForConfiguration()
             device.videoZoomFactor = min(max(1, initial),

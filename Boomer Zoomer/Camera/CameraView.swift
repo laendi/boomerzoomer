@@ -28,6 +28,7 @@ struct CameraView: View {
     @State private var captured: CapturedPhoto?
     @State private var capturedVideo: CapturedVideo?
     @State private var isCapturing = false
+    @State private var pinchBaseZoom: CGFloat?
 
     var body: some View {
         ZStack {
@@ -36,6 +37,7 @@ struct CameraView: View {
             CameraPreviewView(session: camera.session)
                 .ignoresSafeArea()
                 .gesture(swipeFilterGesture)
+                .simultaneousGesture(zoomGesture)
 
             LiveFilterOverlay(filter: liveFilter, intensity: 0.7)
                 .ignoresSafeArea()
@@ -245,6 +247,18 @@ struct CameraView: View {
     }
 
     // MARK: - Gestures & actions
+
+    /// Two-finger pinch: scales from the zoom held when the pinch began, all
+    /// the way up to the device maximum (CameraModel clamps the value).
+    private var zoomGesture: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                let base = pinchBaseZoom ?? camera.zoomFactor
+                if pinchBaseZoom == nil { pinchBaseZoom = base }
+                camera.setZoom(base * value.magnification)
+            }
+            .onEnded { _ in pinchBaseZoom = nil }
+    }
 
     private var swipeFilterGesture: some Gesture {
         DragGesture(minimumDistance: 40).onEnded { value in
