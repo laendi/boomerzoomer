@@ -1,0 +1,10 @@
+Lege hier deine iPhone-Screenshots ab (PNG oder JPG):
+
+  01.png  ->  "Maximaler Zoom. Minimale Ahnung."   (Kamera, MAX-Zoom)
+  02.png  ->  "Boomer-Filter. Elf Klassiker."      (Filter "Finger drauf" aktiv)
+  03.png  ->  "Kalendersprueche. Echte Weisheit."  (Editor mit Spruch)
+  04.png  ->  "Drei Zoomstufen. 5x / 10x / MAX."   (Kamera mit Zoom-Badge)
+  05.png  ->  "Direkt teilen. Im Status-Format."   (Teilen-Menue offen)
+
+Danach Claude Bescheid geben - die fertigen Bilder landen im Ordner "App Store".
+Es muessen nicht alle 5 sein; was fehlt, bleibt als Entwurf bestehen.

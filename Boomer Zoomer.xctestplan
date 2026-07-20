@@ -1,0 +1,38 @@
+{
+  "configurations" : [
+    {
+      "id" : "689574B7-AF3E-420A-A11B-AF22D7C880BA",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Boomer Zoomer.xcodeproj",
+      "identifier" : "DB203FCC2F38BAF300BF32B8",
+      "name" : "Boomer Zoomer"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Boomer Zoomer.xcodeproj",
+        "identifier" : "DB203FD92F38BAF400BF32B8",
+        "name" : "Boomer ZoomerTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Boomer Zoomer.xcodeproj",
+        "identifier" : "DB203FE32F38BAF400BF32B8",
+        "name" : "Boomer ZoomerUITests"
+      }
+    }
+  ],
+  "version" : 1
+}
