@@ -85,6 +85,14 @@
 
 > Over 900 quotes and five moods to choose from: classics, dad jokes, anti-quotes and meme speak – or just the mix. Each quote appears only once per photo; shake or tap the back arrow to bring the last one back. Shuffle font and color right on the text now. Plus punchier color filters and a more realistic finger on the lens.
 
+## Neue Funktionen (What's New, Version 1.4)
+
+> Zoom wie noch nie: Die Kamera startet jetzt mit zufälligem Zoom – und mit zwei Fingern zoomst du stufenlos bis zum Maximum. Deine Musik läuft beim Öffnen der App einfach weiter. Die Boomer-Filter haben frische Namen (Opas Finger, Wurstfinger & Co.), der Daumenfleck schmiert fettiger und die Handyhülle ist endlich richtig lichtdicht.
+
+### English
+
+> Zoom like never before: the camera now starts at a random zoom – and you can pinch with two fingers to zoom smoothly all the way to the max. Your music simply keeps playing when you open the app. The boomer filters got fresh names (Grandpa's Finger, Greasy Thumb & co.), the thumb smudge is greasier, and the phone case is finally properly light-tight.
+
 ## Altersfreigabe
 
 4+ (keine bedenklichen Inhalte)
