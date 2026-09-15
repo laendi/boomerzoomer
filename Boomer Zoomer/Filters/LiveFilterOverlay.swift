@@ -75,44 +75,66 @@ struct LiveFilterOverlay: View {
     }
 }
 
-// MARK: - FilterStrip
-// Horizontal filter picker, shared by camera and editor.
-// Instagram-style: round previews with a selection ring, label below,
-// haptic tick on change.
+// MARK: - FilterChip
+// One round filter preview with selection ring and label. Shared by the
+// horizontal strip (phone) and the vertical rail (wide screens).
 
-struct FilterStrip: View {
+private struct FilterChip: View {
     @Environment(Settings.self) private var settings
-    @Binding var selection: FilterType
+    let filter: FilterType
+    let isSelected: Bool
+    /// The vertical rail has less width per chip than the horizontal strip.
+    var compact: Bool = false
+    let action: () -> Void
+
+    private var circleSize: CGFloat { compact ? 46 : 58 }
+    private var labelWidth: CGFloat { compact ? 80 : 66 }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 16) {
-                    diceCircle
-                    ForEach(FilterType.allCases) { filter in
-                        circle(for: filter)
-                            .id(filter)
-                    }
+        Button(action: action) {
+            VStack(spacing: 6) {
+                ZStack {
+                    Circle()
+                        .fill(LinearGradient(colors: filter.chipGradient,
+                                             startPoint: .topLeading,
+                                             endPoint: .bottomTrailing))
+                        .opacity(isSelected ? 1 : 0.75)
+                    Text(filter.previewEmoji)
+                        .font(.system(size: compact ? 20 : 24))
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-            }
-            .sensoryFeedback(.selection, trigger: selection)
-            .onAppear {
-                proxy.scrollTo(selection, anchor: .center)
-            }
-            .onChange(of: selection) {
-                withAnimation(.spring(response: 0.35)) {
-                    proxy.scrollTo(selection, anchor: .center)
-                }
-            }
-        }
-    }
+                .frame(width: circleSize, height: circleSize)
+                .overlay(
+                    Circle()
+                        .strokeBorder(isSelected ? Theme.orange : .white.opacity(0.22),
+                                      lineWidth: isSelected ? 3 : 1)
+                        .padding(isSelected ? -4 : 0)   // ring floats outside
+                )
+                .scaleEffect(isSelected ? 1.08 : 1)
+                .shadow(color: .black.opacity(isSelected ? 0.35 : 0),
+                        radius: 6, y: 3)
 
-    private var diceCircle: some View {
-        Button {
-            withAnimation(.spring(response: 0.3)) { selection = .random() }
-        } label: {
+                Text(filter.displayName(settings.code))
+                    .font(.system(size: 10.5,
+                                  weight: isSelected ? .bold : .semibold,
+                                  design: .rounded))
+                    .foregroundStyle(isSelected ? Theme.orange : .white.opacity(0.85))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: labelWidth)
+            }
+            .animation(.spring(response: 0.3), value: isSelected)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - DiceChip ("Zufall")
+
+private struct DiceChip: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
             VStack(spacing: 6) {
                 ZStack {
                     Circle()
@@ -133,44 +155,76 @@ struct FilterStrip: View {
         }
         .buttonStyle(.plain)
     }
+}
 
-    private func circle(for filter: FilterType) -> some View {
-        let isSelected = selection == filter
-        return Button {
-            withAnimation(.spring(response: 0.3)) { selection = filter }
-        } label: {
-            VStack(spacing: 6) {
-                ZStack {
-                    Circle()
-                        .fill(LinearGradient(colors: filter.chipGradient,
-                                             startPoint: .topLeading,
-                                             endPoint: .bottomTrailing))
-                        .opacity(isSelected ? 1 : 0.75)
-                    Text(filter.previewEmoji)
-                        .font(.system(size: 24))
+// MARK: - FilterStrip
+// Horizontal filter picker (phone / outer display), shared by camera and editor.
+// Instagram-style: round previews with a selection ring, label below,
+// haptic tick on change.
+
+struct FilterStrip: View {
+    @Binding var selection: FilterType
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 16) {
+                    DiceChip { withAnimation(.spring(response: 0.3)) { selection = .random() } }
+                    ForEach(FilterType.allCases) { filter in
+                        FilterChip(filter: filter, isSelected: selection == filter) {
+                            withAnimation(.spring(response: 0.3)) { selection = filter }
+                        }
+                        .id(filter)
+                    }
                 }
-                .frame(width: 58, height: 58)
-                .overlay(
-                    Circle()
-                        .strokeBorder(isSelected ? Theme.orange : .white.opacity(0.22),
-                                      lineWidth: isSelected ? 3 : 1)
-                        .padding(isSelected ? -4 : 0)   // ring floats outside
-                )
-                .scaleEffect(isSelected ? 1.08 : 1)
-                .shadow(color: .black.opacity(isSelected ? 0.35 : 0),
-                        radius: 6, y: 3)
-
-                Text(filter.displayName(settings.code))
-                    .font(.system(size: 10.5,
-                                  weight: isSelected ? .bold : .semibold,
-                                  design: .rounded))
-                    .foregroundStyle(isSelected ? Theme.orange : .white.opacity(0.85))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: 66)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
             }
-            .animation(.spring(response: 0.3), value: isSelected)
+            .sensoryFeedback(.selection, trigger: selection)
+            .onAppear {
+                proxy.scrollTo(selection, anchor: .center)
+            }
+            .onChange(of: selection) {
+                withAnimation(.spring(response: 0.35)) {
+                    proxy.scrollTo(selection, anchor: .center)
+                }
+            }
         }
-        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - FilterRail
+// Vertical filter picker for wide layouts (iPhone Duo inner display, iPad).
+// Same chips as the strip, stacked — the left thumb browses while the right
+// thumb stays on the shutter.
+
+struct FilterRail: View {
+    @Binding var selection: FilterType
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 14) {
+                    DiceChip { withAnimation(.spring(response: 0.3)) { selection = .random() } }
+                    ForEach(FilterType.allCases) { filter in
+                        FilterChip(filter: filter,
+                                   isSelected: selection == filter,
+                                   compact: true) {
+                            withAnimation(.spring(response: 0.3)) { selection = filter }
+                        }
+                        .id(filter)
+                    }
+                }
+                .padding(.vertical, 18)
+                .padding(.horizontal, 6)
+            }
+            .sensoryFeedback(.selection, trigger: selection)
+            .onAppear { proxy.scrollTo(selection, anchor: .center) }
+            .onChange(of: selection) {
+                withAnimation(.spring(response: 0.35)) {
+                    proxy.scrollTo(selection, anchor: .center)
+                }
+            }
+        }
     }
 }

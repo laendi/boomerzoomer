@@ -11,7 +11,10 @@ struct GalleryView: View {
     @State private var selected: StoredPhoto?
     @State private var showSettings = false
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
+    /// Adaptive rather than a fixed three: a phone still lands on its
+    /// familiar 3-up grid, while a foldable's inner display simply fits
+    /// more thumbnails per row — no size-class branch needed.
+    private let columns = [GridItem(.adaptive(minimum: 116), spacing: 2)]
 
     private var visiblePhotos: [StoredPhoto] {
         guard let filterTag else { return store.photos }

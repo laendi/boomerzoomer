@@ -8,6 +8,7 @@ import AVFoundation
 struct EditorView: View {
     @Environment(GalleryStore.self) private var store
     @Environment(Settings.self) private var settings
+    @Environment(\.horizontalSizeClass) private var hSize
 
     @State var model: EditorModel
     let onDone: () -> Void
@@ -35,19 +36,44 @@ struct EditorView: View {
     @State private var toast: String?
     @State private var didSave = false
 
+    /// Side panel instead of a bottom bar once the screen is genuinely wide
+    /// (foldable inner display, iPhone landscape on the big models, iPad).
+    private func isWide(_ width: CGFloat) -> Bool {
+        hSize == .regular && width >= 700
+    }
+
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
+        GeometryReader { geo in
+            ZStack {
+                Color.black.ignoresSafeArea()
 
-            photoArea
+                if isWide(geo.size.width) {
+                    HStack(spacing: 0) {
+                        ZStack {
+                            photoArea
+                            VStack(spacing: 0) {
+                                topBar
+                                Spacer()
+                                if let toast {
+                                    ToastView(text: toast).padding(.bottom, 16)
+                                }
+                            }
+                        }
+                        sidePanel
+                            .frame(width: 320)
+                    }
+                } else {
+                    photoArea
 
-            VStack(spacing: 0) {
-                topBar
-                Spacer()
-                if let toast {
-                    ToastView(text: toast).padding(.bottom, 16)
+                    VStack(spacing: 0) {
+                        topBar
+                        Spacer()
+                        if let toast {
+                            ToastView(text: toast).padding(.bottom, 16)
+                        }
+                        bottomControls
+                    }
                 }
-                bottomControls
             }
         }
         .statusBarHidden()
@@ -169,56 +195,100 @@ struct EditorView: View {
 
     // MARK: - Bottom controls
 
+    private var filterBinding: Binding<FilterType> {
+        Binding(get: { model.filter }, set: { model.filter = $0 })
+    }
+
+    @ViewBuilder
+    private var intensitySlider: some View {
+        if model.filter != .none {
+            HStack(spacing: 12) {
+                Image(systemName: "dial.low")
+                    .foregroundStyle(.white.opacity(0.8))
+                Slider(value: Binding(
+                    get: { model.intensity },
+                    set: { model.intensity = $0 }
+                ), in: 0.15...1)
+                .tint(Theme.orange)
+            }
+        }
+    }
+
+    /// Quote style chips appear while a quote is on screen.
+    @ViewBuilder
+    private var quoteStyleChips: some View {
+        if model.quote != nil {
+            QuoteStyleStrip(selection: quoteStyle) {
+                withAnimation(.spring(response: 0.35)) {
+                    model.addRandomQuote(code: settings.code,
+                                         style: quoteStyle.wrappedValue)
+                }
+            }
+            .transition(.opacity)
+        }
+    }
+
+    private var filterToggleControl: some View {
+        controlButton(icon: "camera.filters",
+                      label: settings.t(.filterLabel),
+                      active: showFilterStrip) {
+            withAnimation(.spring(response: 0.3)) {
+                showFilterStrip.toggle()
+            }
+        }
+    }
+
+    private var textControl: some View {
+        controlButton(icon: "textformat",
+                      label: settings.t(.textLabel),
+                      active: model.manualText != nil) {
+            openTextEditor(.manual)
+        }
+    }
+
+    // MARK: - Side panel (wide screens)
+    // There is room here, so the filters stay visible instead of hiding
+    // behind a toggle — the picture keeps the stage, the tools sit next to it.
+
+    private var sidePanel: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 14) {
+                quoteButton
+                textControl
+            }
+            .padding(.top, 14)
+
+            intensitySlider
+            quoteStyleChips
+
+            Divider().overlay(.white.opacity(0.15))
+
+            FilterRail(selection: filterBinding)
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .background(.black.opacity(0.35))
+    }
+
+    // MARK: - Bottom controls (phone / outer display)
+
     private var bottomControls: some View {
         VStack(spacing: 10) {
-            if model.filter != .none {
-                HStack(spacing: 12) {
-                    Image(systemName: "dial.low")
-                        .foregroundStyle(.white.opacity(0.8))
-                    Slider(value: Binding(
-                        get: { model.intensity },
-                        set: { model.intensity = $0 }
-                    ), in: 0.15...1)
-                    .tint(Theme.orange)
-                }
+            intensitySlider
                 .padding(.horizontal, 24)
-            }
 
             if showFilterStrip {
-                FilterStrip(selection: Binding(
-                    get: { model.filter },
-                    set: { model.filter = $0 }
-                ))
+                FilterStrip(selection: filterBinding)
             }
 
-            // Quote style chips appear while a quote is on screen.
-            if model.quote != nil {
-                QuoteStyleStrip(selection: quoteStyle) {
-                    withAnimation(.spring(response: 0.35)) {
-                        model.addRandomQuote(code: settings.code,
-                                             style: quoteStyle.wrappedValue)
-                    }
-                }
+            quoteStyleChips
                 .padding(.bottom, 2)
-                .transition(.opacity)
-            }
 
             HStack(spacing: 14) {
-                controlButton(icon: "camera.filters",
-                              label: settings.t(.filterLabel),
-                              active: showFilterStrip) {
-                    withAnimation(.spring(response: 0.3)) {
-                        showFilterStrip.toggle()
-                    }
-                }
-
+                filterToggleControl
                 quoteButton
-
-                controlButton(icon: "textformat",
-                              label: settings.t(.textLabel),
-                              active: model.manualText != nil) {
-                    openTextEditor(.manual)
-                }
+                textControl
             }
             .padding(.bottom, 18)
         }
