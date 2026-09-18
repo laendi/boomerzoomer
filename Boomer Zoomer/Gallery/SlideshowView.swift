@@ -163,7 +163,11 @@ private struct SlideImage: View {
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
-            .scaleEffect(zoomedIn ? 1.08 : 1.0)
+            // Deliberately gentle: the picture is drawn to fit, so any zoom
+            // crops the edges — and a quote the user dragged to the bottom
+            // must not get cut off. 4% drift reads as movement, 8% risked
+            // clipping the punchline.
+            .scaleEffect(zoomedIn ? 1.04 : 1.0)
             .onAppear {
                 withAnimation(.easeInOut(duration: zoomDuration)) { zoomedIn = true }
             }
