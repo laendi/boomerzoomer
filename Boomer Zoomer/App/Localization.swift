@@ -67,6 +67,7 @@ enum Loc {
     case savedToPhotos, noPhotoAccess
     case settings, language, recordingTooLong
     case quoteStyleHeader, randomize
+    case slideshow, slideshowPlay, slideshowPause, slideshowPrevious, slideshowNext
 
     func value(_ code: String) -> String {
         let de = code == "de"
@@ -124,6 +125,11 @@ enum Loc {
         case .recordingTooLong:   return de ? "Maximal 10 Sekunden" : "Max 10 seconds"
         case .quoteStyleHeader:   return de ? "Spruch-Stil" : "Quote style"
         case .randomize:          return de ? "Zufällig" : "Shuffle"
+        case .slideshow:          return de ? "Dia-Abend" : "Slide show"
+        case .slideshowPlay:      return de ? "Abspielen" : "Play"
+        case .slideshowPause:     return de ? "Pause" : "Pause"
+        case .slideshowPrevious:  return de ? "Vorheriges Bild" : "Previous picture"
+        case .slideshowNext:      return de ? "Nächstes Bild" : "Next picture"
         }
     }
 }

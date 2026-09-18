@@ -10,6 +10,7 @@ struct GalleryView: View {
     @State private var filterTag: FilterType?
     @State private var selected: StoredPhoto?
     @State private var showSettings = false
+    @State private var showSlideshow = false
 
     /// Adaptive rather than a fixed three: a phone still lands on its
     /// familiar 3-up grid, while a foldable's inner display simply fits
@@ -41,11 +42,23 @@ struct GalleryView: View {
             }
             .navigationTitle(settings.t(.galleryTitle))
             .toolbar {
+                if slideshowPhotos.count > 1 {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { showSlideshow = true } label: {
+                            Label(settings.t(.slideshow),
+                                  systemImage: "play.rectangle.on.rectangle")
+                        }
+                        .accessibilityLabel(settings.t(.slideshow))
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: {
                         Image(systemName: "gearshape")
                     }
                 }
+            }
+            .fullScreenCover(isPresented: $showSlideshow) {
+                SlideshowView(photos: slideshowPhotos) { showSlideshow = false }
             }
             .fullScreenCover(item: $selected) { photo in
                 PhotoDetailView(photo: photo)
@@ -54,6 +67,12 @@ struct GalleryView: View {
                 SettingsView()
             }
         }
+    }
+
+    /// The slide show runs over what is currently on screen (so a tag filter
+    /// carries over), minus videos.
+    private var slideshowPhotos: [StoredPhoto] {
+        visiblePhotos.filter { !$0.isVideo }
     }
 
     // MARK: - Grid
