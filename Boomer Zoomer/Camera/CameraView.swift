@@ -196,7 +196,10 @@ struct CameraView: View {
             captureButton
                 .padding(.top, 4)
 
-            Spacer()
+            // Only a small tail: on a tall screen (the Duo's inner display is
+            // 951 pt high) a full Spacer parks the cluster in the middle,
+            // where no thumb rests. Anchor it low instead.
+            Spacer().frame(maxHeight: 60)
         }
         .padding(.vertical, 20)
     }
