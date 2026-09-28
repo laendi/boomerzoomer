@@ -37,8 +37,12 @@ struct CameraView: View {
     /// and keeps the familiar phone layout untouched.
     /// Three columns only when there is genuinely room for them: the size
     /// class says "big screen", the width says "big enough to split".
+    ///
+    /// The threshold is measured, not guessed: the iPhone Duo's inner display
+    /// is 669 × 951 pt, so a 700 pt floor would have switched the studio
+    /// layout off on exactly the device it was built for.
     private func isWide(_ width: CGFloat) -> Bool {
-        hSize == .regular && width >= 700
+        hSize == .regular && width >= 640
     }
 
     var body: some View {

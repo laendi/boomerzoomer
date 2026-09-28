@@ -38,8 +38,15 @@ struct EditorView: View {
 
     /// Side panel instead of a bottom bar once the screen is genuinely wide
     /// (foldable inner display, iPhone landscape on the big models, iPad).
+    /// 640 pt floor: the Duo's inner display measures 669 pt across.
     private func isWide(_ width: CGFloat) -> Bool {
-        hSize == .regular && width >= 700
+        hSize == .regular && width >= 640
+    }
+
+    /// A fixed 320 pt panel would eat half of a 669 pt inner display, so it
+    /// gives way on narrower screens and the picture keeps the room.
+    private func panelWidth(_ width: CGFloat) -> CGFloat {
+        min(320, max(240, width * 0.34))
     }
 
     var body: some View {
@@ -60,7 +67,7 @@ struct EditorView: View {
                             }
                         }
                         sidePanel
-                            .frame(width: 320)
+                            .frame(width: panelWidth(geo.size.width))
                     }
                 } else {
                     photoArea
