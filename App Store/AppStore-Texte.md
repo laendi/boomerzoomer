@@ -97,11 +97,11 @@
 
 ## Neue Funktionen (What's New, Version 1.5)
 
-> Winter-Update! Vier neue Filter für die kalte Jahreszeit: «Beschlagen» – Handy aus der Kälte reingeholt, alles milchig. «Schneegestöber» – dicke Flocken direkt vor der Linse. Dazu «Glühwein» für Weihnachtsmarkt-Selfies mit roten Wangen und «Pulverschnee» für den gleissend hellen Skitag. Warm anziehen – und die Linse trotzdem nicht putzen.
+> Winter-Update! Vier neue Filter für die kalte Jahreszeit: «Beschlagen» – Handy aus der Kälte reingeholt, alles milchig. «Schneegestöber» – dicke Flocken direkt vor der Linse. Dazu «Glühwein» für Weihnachtsmarkt-Selfies mit roten Wangen und «Pulverschnee» für den gleissend hellen Skitag. Bis zum 4. Januar gibt's ausserdem Festtagssprüche für Weihnachten und Silvester und ein verschneites App-Icon. Warm anziehen – und die Linse trotzdem nicht putzen.
 
 ### English
 
-> Winter update! Four new filters for the cold season: "Fogged Up" – phone brought in from the cold, everything milky. "Snow Flurry" – fat flakes right in front of the lens. Plus "Mulled Wine" for rosy-cheeked Christmas-market selfies and "Powder Day" for that blinding-bright ski day. Bundle up – and still don't clean the lens.
+> Winter update! Four new filters for the cold season: "Fogged Up" – phone brought in from the cold, everything milky. "Snow Flurry" – fat flakes right in front of the lens. Plus "Mulled Wine" for rosy-cheeked Christmas-market selfies and "Powder Day" for that blinding-bright ski day. Until January 4 there are also holiday quotes for Christmas and New Year's and a snowy app icon. Bundle up – and still don't clean the lens.
 
 ## Altersfreigabe
 

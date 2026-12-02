@@ -12,9 +12,21 @@ enum QuoteCategory: String, CaseIterable {
 // `mixed` (default) uses the scene-aware classic quotes and sprinkles in the
 // fun styles; the others draw purely from their own pool.
 
-enum QuoteStyle: String, CaseIterable, Identifiable {
+nonisolated enum QuoteStyle: String, CaseIterable, Identifiable {
     case mixed, classic, dad, anti, vong
+    /// Christmas & New Year — only offered during the winter edition.
+    case festive
     var id: String { rawValue }
+
+    /// Styles offered right now (festive only in season).
+    static func available(on date: Date = .now) -> [QuoteStyle] {
+        allCases.filter { $0 != .festive || Season.isWinterEdition(date) }
+    }
+
+    /// A stored festive choice falls back to Mix once the season is over.
+    func resolved(on date: Date = .now) -> QuoteStyle {
+        self == .festive && !Season.isWinterEdition(date) ? .mixed : self
+    }
 
     var emoji: String {
         switch self {
@@ -23,6 +35,7 @@ enum QuoteStyle: String, CaseIterable, Identifiable {
         case .dad:     return "😅"
         case .anti:    return "🙃"
         case .vong:    return "😎"
+        case .festive: return "🎄"
         }
     }
 
@@ -34,6 +47,7 @@ enum QuoteStyle: String, CaseIterable, Identifiable {
         case .dad:     return de ? "Flachwitz" : "Dad Joke"
         case .anti:    return de ? "Anti" : "Anti"
         case .vong:    return "Vong"
+        case .festive: return de ? "Festtage" : "Holidays"
         }
     }
 }
@@ -677,12 +691,64 @@ nonisolated enum QuoteStore {
         "soft photo, strong vibe.",
     ]
 
+    // Christmas & New Year (winter edition only, see `Season`).
+    static let festiveGerman: [String] = [
+        "Frohe Weihnachten und einen guten Rutsch!",
+        "Besinnliche Feiertage im Kreise der Liebsten.",
+        "Alle Jahre wieder – und jedes Jahr verwackelter.",
+        "Oh du fröhliche, oh du unscharfe.",
+        "Stille Nacht, verwackelte Nacht.",
+        "Leise rieselt der Schnee. Und das Bildrauschen.",
+        "Der Baum ist schief. Das Foto auch. Passt.",
+        "Weihnachten ist, wenn Opa das Handy richtig rum hält.",
+        "Guetzli gebacken. Diät verschoben auf nächstes Jahr.",
+        "Raclette ist kein Essen, sondern ein Lebensgefühl.",
+        "Fondue chinoise: Wer sein Fleisch verliert, macht den Abwasch.",
+        "Das schönste Geschenk ist Zeit. Und ein neues Handy.",
+        "Vom Christkind gebracht, von Opa fotografiert.",
+        "Oh Tannenbaum, du bist ganz unscharf.",
+        "Ich hab das Christkind gesehen. Beweisfoto anbei.",
+        "Ein gutes neues Jahr – möge der Autofokus mit dir sein.",
+        "Guten Rutsch! Und bitte nicht auf dem Glatteis.",
+        "Prosit Neujahr! Das Feuerwerk war schärfer als das Foto.",
+        "Neues Jahr, neues Glück, gleiche Kamera-Einstellungen.",
+        "Vorsatz fürs neue Jahr: Linse putzen. Vielleicht.",
+        "Mein Vorsatz: weniger Vorsätze.",
+        "Um Mitternacht gezoomt. Feuerwerk verpasst.",
+        "Bleigiessen sagt: Es wird ein verwackeltes Jahr.",
+        "Zum neuen Jahr nur das Beste – vor allem Schärfe.",
+        "Gesundheit, Glück und Gigabytes fürs neue Jahr!",
+    ]
+    static let festiveEnglish: [String] = [
+        "Merry Christmas and a Happy New Year!",
+        "Peaceful holidays with your loved ones.",
+        "Every year again – and every year shakier.",
+        "Silent night, blurry night.",
+        "Let it snow – and let it pixelate.",
+        "The tree is crooked. So is the photo. Perfect.",
+        "Christmas is when Grandpa holds the phone the right way up.",
+        "Cookies baked. Diet postponed until next year.",
+        "The best gift is time. And a new phone.",
+        "O Christmas tree, how blurry are thy branches.",
+        "I saw Santa. Photographic evidence attached.",
+        "Happy New Year – may the autofocus be with you.",
+        "Cheers to the new year! The fireworks were sharper than the photo.",
+        "New year, new luck, same camera settings.",
+        "New Year's resolution: clean the lens. Maybe.",
+        "My resolution: fewer resolutions.",
+        "Zoomed in at midnight. Missed the fireworks.",
+        "Health, happiness and gigabytes for the new year!",
+        "All the best for the new year – especially focus.",
+        "Home for the holidays. Thumb on the lens.",
+    ]
+
     static func stylePool(_ style: QuoteStyle, code: String) -> [String] {
         let de = code == "de"
         switch style {
         case .dad:  return de ? dadGerman : dadEnglish
         case .anti: return de ? antiGerman : antiEnglish
         case .vong: return de ? vongGerman : vongEnglish
+        case .festive: return de ? festiveGerman : festiveEnglish
         default:    return []
         }
     }
@@ -722,13 +788,18 @@ nonisolated enum QuoteStore {
         switch style {
         case .classic:
             pool = classicPool(matching: categories, code: code)
-        case .dad, .anti, .vong:
-            pool = stylePool(style, code: code)
+        case .dad, .anti, .vong, .festive:
+            pool = stylePool(style.resolved(), code: code)
+            if pool.isEmpty { pool = classicPool(matching: categories, code: code) }
         case .mixed:
             // Classic dominates; a handful from each fun style adds spice.
             pool = classicPool(matching: categories, code: code)
             for s in [QuoteStyle.dad, .anti, .vong] {
                 pool += Array(stylePool(s, code: code).shuffled().prefix(3))
+            }
+            // In season, the mix gets a festive sprinkle too.
+            if Season.isWinterEdition() {
+                pool += Array(stylePool(.festive, code: code).shuffled().prefix(4))
             }
         }
         if pool.isEmpty { pool = all(code) }

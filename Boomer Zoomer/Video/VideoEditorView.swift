@@ -46,7 +46,7 @@ struct VideoEditorView: View {
     @State private var textColor = Theme.defaultTextColor
     @AppStorage("quoteStyle") private var quoteStyleRaw = QuoteStyle.mixed.rawValue
     private var quoteStyle: Binding<QuoteStyle> {
-        Binding(get: { QuoteStyle(rawValue: quoteStyleRaw) ?? .mixed },
+        Binding(get: { (QuoteStyle(rawValue: quoteStyleRaw) ?? .mixed).resolved() },
                 set: { quoteStyleRaw = $0.rawValue })
     }
 

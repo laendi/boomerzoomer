@@ -159,7 +159,8 @@ struct EditableTextOverlay: View {
 }
 
 // MARK: - QuoteStyleStrip
-// Horizontal style chips (Mix / Klassisch / Flachwitz / Anti / Vong).
+// Horizontal style chips (Mix / Klassisch / Flachwitz / Anti / Vong, plus
+// Festtage during the winter edition).
 // Shown while a quote sticker is active; selecting a style reshuffles the quote.
 
 struct QuoteStyleStrip: View {
@@ -170,7 +171,7 @@ struct QuoteStyleStrip: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(QuoteStyle.allCases) { style in
+                ForEach(QuoteStyle.available()) { style in
                     let isOn = selection == style
                     Button {
                         selection = style

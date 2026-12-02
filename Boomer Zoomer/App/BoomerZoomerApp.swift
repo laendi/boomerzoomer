@@ -18,6 +18,7 @@ struct BoomerZoomerApp: App {
 
 struct RootView: View {
     @Environment(Settings.self) private var settings
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("onboardingComplete") private var onboardingComplete = false
 
     var body: some View {
@@ -36,6 +37,14 @@ struct RootView: View {
             set: { if !$0 { onboardingComplete = true } }
         )) {
             OnboardingView { onboardingComplete = true }
+        }
+        // Winter edition icon: switch on/off by date, but never interrupt
+        // the onboarding with the system's icon-change notice.
+        .onChange(of: scenePhase, initial: true) {
+            if scenePhase == .active, onboardingComplete { SeasonalIcon.applyIfNeeded() }
+        }
+        .onChange(of: onboardingComplete) {
+            if onboardingComplete { SeasonalIcon.applyIfNeeded() }
         }
     }
 }
