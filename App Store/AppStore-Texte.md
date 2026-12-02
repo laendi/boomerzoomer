@@ -26,14 +26,16 @@
 >
 > Nicht nur Fotos: Nimm bis zu 10 Sekunden maximal verwackelten Boomer-Clip auf – mit denselben Filtern, Sprüchen und Texten, fest ins Video gerendert.
 >
-> ELF BOOMER-FILTER
+> FÜNFZEHN BOOMER-FILTER
 >
 > Liebevoll gestaltet für den authentisch misslungenen Look:
 > – Opas Finger: der Klassiker, der Finger drückt von der Ecke auf die Linse
 > – Wurstfinger: fettiger Schmierer, als hätte nie jemand die Linse geputzt
 > – Halb verdeckt: die Hand, die das halbe Bild wegnimmt
 > – Hülle im Weg: die Klapphülle hängt mal wieder im Bild
-> – Plus kräftige Farbfilter wie Sepia Senior, Schlagersonne, Kellerkalt, Fax-Grau, Sonnenbank und Minzbonbon
+> – Beschlagen: Handy aus der Kälte reingeholt, alles milchig
+> – Schneegestöber: dicke Flocken direkt vor der Linse
+> – Plus kräftige Farbfilter wie Sepia Senior, Schlagersonne, Kellerkalt, Fax-Grau, Sonnenbank, Minzbonbon und für den Winter Glühwein und Pulverschnee
 >
 > KALENDERSPRÜCHE, DIE WIRKLICH PASSEN
 >
@@ -93,6 +95,14 @@
 
 > Zoom like never before: the camera now starts at a random zoom – and you can pinch with two fingers to zoom smoothly all the way to the max. The boomer filters got fresh names (Grandpa's Finger, Greasy Thumb & co.), the thumb smudge is greasier, and the phone case is finally properly light-tight.
 
+## Neue Funktionen (What's New, Version 1.5)
+
+> Winter-Update! Vier neue Filter für die kalte Jahreszeit: «Beschlagen» – Handy aus der Kälte reingeholt, alles milchig. «Schneegestöber» – dicke Flocken direkt vor der Linse. Dazu «Glühwein» für Weihnachtsmarkt-Selfies mit roten Wangen und «Pulverschnee» für den gleissend hellen Skitag. Warm anziehen – und die Linse trotzdem nicht putzen.
+
+### English
+
+> Winter update! Four new filters for the cold season: "Fogged Up" – phone brought in from the cold, everything milky. "Snow Flurry" – fat flakes right in front of the lens. Plus "Mulled Wine" for rosy-cheeked Christmas-market selfies and "Powder Day" for that blinding-bright ski day. Bundle up – and still don't clean the lens.
+
 ## Altersfreigabe
 
 4+ (keine bedenklichen Inhalte)
@@ -127,9 +137,9 @@ Primär: **Foto und Video** · Sekundär: **Unterhaltung**
 >
 > Not just photos: record up to 10 seconds of maximally shaky boomer footage – with the same filters, quotes and text burned right into the video.
 >
-> ELEVEN BOOMER FILTERS
+> FIFTEEN BOOMER FILTERS
 >
-> Lovingly crafted for that authentically botched look: a finger pressing onto the lens from the corner, a greasy thumb smudge, a hand taking half the frame, a phone-case flap in the shot – plus punchy color filters like Sepia Senior, Schlager Glow, Ice Cold and Faxed Gray.
+> Lovingly crafted for that authentically botched look: a finger pressing onto the lens from the corner, a greasy thumb smudge, a hand taking half the frame, a phone-case flap in the shot, a lens fogged up from the cold, a snow flurry right in front of the camera – plus punchy color filters like Sepia Senior, Schlager Glow, Ice Cold, Faxed Gray and, for winter, Mulled Wine and Powder Day.
 >
 > QUOTES THAT ACTUALLY FIT
 >

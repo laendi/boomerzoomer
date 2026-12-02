@@ -4,6 +4,11 @@ import SwiftUI
 
 nonisolated enum FilterType: String, CaseIterable, Identifiable, Codable {
     case none        = "Kein Filter"
+    // Winter 2026 (1.5)
+    case foggy       = "Beschlagen"
+    case snow        = "Schneegestöber"
+    case mulledWine  = "Glühwein"
+    case powderSnow  = "Pulverschnee"
     case finger      = "Finger drauf"
     case caseFlap    = "Handyhülle"
     case partialLens = "Linse halb"
@@ -26,6 +31,10 @@ nonisolated enum FilterType: String, CaseIterable, Identifiable, Codable {
         let de = code == "de"
         switch self {
         case .none:        return de ? "Kein Filter" : "No filter"
+        case .foggy:       return de ? "Beschlagen" : "Fogged Up"
+        case .snow:        return de ? "Schneegestöber" : "Snow Flurry"
+        case .mulledWine:  return de ? "Glühwein" : "Mulled Wine"
+        case .powderSnow:  return de ? "Pulverschnee" : "Powder Day"
         case .finger:      return de ? "Opas Finger" : "Grandpa's Finger"
         case .caseFlap:    return de ? "Hülle im Weg" : "Case in the Way"
         case .partialLens: return de ? "Halb verdeckt" : "Half Covered"
@@ -42,6 +51,10 @@ nonisolated enum FilterType: String, CaseIterable, Identifiable, Codable {
     var previewEmoji: String {
         switch self {
         case .none:        return "✕"
+        case .foggy:       return "👓"
+        case .snow:        return "❄️"
+        case .mulledWine:  return "🍷"
+        case .powderSnow:  return "⛷️"
         case .finger:      return "👆"
         case .caseFlap:    return "📱"
         case .partialLens: return "🌑"
@@ -58,7 +71,8 @@ nonisolated enum FilterType: String, CaseIterable, Identifiable, Codable {
     /// Filters that simulate classic beginner mistakes (drawn as overlays).
     var isMistake: Bool {
         switch self {
-        case .finger, .caseFlap, .partialLens, .thumbSmear: return true
+        case .finger, .caseFlap, .partialLens, .thumbSmear,
+             .foggy, .snow: return true
         default: return false
         }
     }
@@ -70,6 +84,14 @@ nonisolated enum FilterType: String, CaseIterable, Identifiable, Codable {
     var chipGradient: [Color] {
         switch self {
         case .none:        return [Color(white: 0.30), Color(white: 0.16)]
+        case .foggy:       return [Color(red: 0.92, green: 0.94, blue: 0.96),
+                                   Color(red: 0.62, green: 0.68, blue: 0.74)]
+        case .snow:        return [Color(red: 0.80, green: 0.90, blue: 1.00),
+                                   Color(red: 0.32, green: 0.46, blue: 0.68)]
+        case .mulledWine:  return [Color(red: 0.86, green: 0.30, blue: 0.30),
+                                   Color(red: 0.42, green: 0.06, blue: 0.14)]
+        case .powderSnow:  return [Color(red: 1.00, green: 1.00, blue: 1.00),
+                                   Color(red: 0.66, green: 0.80, blue: 0.95)]
         case .finger:      return [Color(red: 0.95, green: 0.76, blue: 0.62),
                                    Color(red: 0.74, green: 0.51, blue: 0.40)]
         case .caseFlap:    return [Color(white: 0.38), Color(white: 0.10)]

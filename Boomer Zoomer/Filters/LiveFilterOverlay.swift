@@ -69,6 +69,12 @@ struct LiveFilterOverlay: View {
         case .mint:
             Color(red: 0.45, green: 1.0, blue: 0.7).opacity(0.34 * k)
                 .blendMode(.overlay)
+        case .mulledWine:
+            Color(red: 0.74, green: 0.20, blue: 0.10).opacity(0.38 * k)
+                .blendMode(.overlay)
+        case .powderSnow:
+            Color(red: 0.86, green: 0.93, blue: 1.0).opacity(0.42 * k)
+                .blendMode(.screen)
         default:
             EmptyView()
         }

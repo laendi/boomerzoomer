@@ -244,6 +244,41 @@ nonisolated enum FilterRenderer {
             let t = tinted(input, r: 1 - 0.16 * k, g: 1 + 0.22 * k, b: 1 + 0.10 * k)
             return saturated(t, by: 1 + 0.18 * k)
 
+        case .mulledWine:
+            // Christmas-market glow: wine-red warmth, rosy cheeks and a
+            // candle-lit vignette closing in from the edges.
+            // Warm the highlights first (pulling blue out keeps skies from
+            // turning lavender), then soft-light a wine red over it, which
+            // mostly reddens shadows and midtones.
+            let t = tinted(input, r: 1 + 0.20 * k, g: 1 - 0.06 * k, b: 1 - 0.22 * k)
+            guard let warm = saturated(t, by: 1 + 0.18 * k) else { return nil }
+            let wine = CIImage(color: CIColor(red: 0.62, green: 0.04, blue: 0.16,
+                                              alpha: 0.90 * k))
+                .cropped(to: input.extent)
+            let blend = CIFilter.softLightBlendMode()
+            blend.inputImage = wine
+            blend.backgroundImage = warm
+            guard let mulled = blend.outputImage else { return nil }
+            let v = CIFilter.vignette()
+            v.inputImage = mulled
+            v.intensity  = Float(0.9 * k)
+            v.radius     = 1.6
+            return v.outputImage?.cropped(to: input.extent)
+
+        case .powderSnow:
+            // Bright ski-day light: slightly overexposed, desaturated and
+            // tipped toward a clean, cold blue-white.
+            let e = CIFilter.exposureAdjust()
+            e.inputImage = input
+            e.ev = Float(0.55 * k)
+            guard let exposed = e.outputImage else { return nil }
+            let c = CIFilter.colorControls()
+            c.inputImage = exposed
+            c.saturation = Float(1 - 0.30 * k)
+            c.contrast   = Float(1 - 0.06 * k)
+            guard let soft = c.outputImage else { return nil }
+            return tinted(soft, r: 1 - 0.06 * k, g: 1 + 0.01 * k, b: 1 + 0.12 * k)
+
         default:
             return input
         }
@@ -326,8 +361,118 @@ nonisolated enum FilterRenderer {
         case .caseFlap:
             drawCaseFlap(in: ctx, size: size, k: k)
 
+        case .foggy:
+            drawFog(in: ctx, size: size, k: k)
+
+        case .snow:
+            drawSnow(in: ctx, size: size, k: k)
+
         default:
             break
+        }
+    }
+
+    // MARK: Winter overlays
+    // Positions come from a fixed-seed generator in unit coordinates, so the
+    // live preview, the photo and every video frame show the same flakes and
+    // droplets at any resolution.
+
+    /// Tiny deterministic PRNG (LCG) — same sequence on every run.
+    private struct SeededRandom {
+        private var state: UInt64
+        init(seed: UInt64) { state = seed }
+        mutating func next() -> CGFloat {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            return CGFloat(state >> 33) / CGFloat(UInt32.max >> 1)
+        }
+    }
+
+    /// Phone brought in from the cold: a milky condensation haze, thicker at
+    /// the edges, with clear droplets and a few drips punched into it.
+    private static func drawFog(in ctx: CGContext, size: CGSize, k: CGFloat) {
+        let w = size.width, h = size.height
+        let minDim = min(w, h)
+        let center = CGPoint(x: w / 2, y: h / 2)
+        let halfDiag = hypot(w, h) / 2
+        let mist = UIColor(red: 0.92, green: 0.94, blue: 0.96, alpha: 1)
+
+        // 1. Even haze over the whole frame.
+        ctx.setFillColor(mist.withAlphaComponent(0.16 + 0.16 * k).cgColor)
+        ctx.fill(CGRect(origin: .zero, size: size))
+
+        // 2. Denser condensation toward the edges — the middle stays a bit clearer.
+        radialBlob(in: ctx, center: center, radius: halfDiag,
+                   stops: [(mist.withAlphaComponent(0), 0),
+                           (mist.withAlphaComponent(0), 0.22),
+                           (mist.withAlphaComponent(0.42 + 0.30 * k), 0.80),
+                           (mist.withAlphaComponent(0.55 + 0.35 * k), 1)])
+
+        // 3. Droplets and drips: punch clear holes into the haze.
+        var rng = SeededRandom(seed: 0xF06)
+        let dropCount = Int(22 + 26 * k)
+        var drops: [(CGPoint, CGFloat)] = []
+        ctx.saveGState()
+        ctx.setBlendMode(.destinationOut)
+        for _ in 0..<dropCount {
+            let p = CGPoint(x: rng.next() * w, y: rng.next() * h)
+            let r = minDim * (0.006 + 0.016 * rng.next())
+            drops.append((p, r))
+            radialBlob(in: ctx, center: p, radius: r,
+                       stops: [(UIColor.black.withAlphaComponent(0.85), 0),
+                               (UIColor.black.withAlphaComponent(0.75), 0.7),
+                               (UIColor.black.withAlphaComponent(0), 1)])
+        }
+        // A few drops have run down and left a clear trail.
+        ctx.setLineCap(.round)
+        for (p, r) in drops.prefix(Int(3 + 3 * k)) {
+            let length = h * (0.08 + 0.18 * rng.next())
+            ctx.setStrokeColor(UIColor.black.withAlphaComponent(0.6).cgColor)
+            ctx.setLineWidth(r * 0.9)
+            ctx.move(to: p)
+            ctx.addCurve(to: CGPoint(x: p.x + r * (rng.next() - 0.5) * 2, y: p.y + length),
+                         control1: CGPoint(x: p.x + r, y: p.y + length * 0.35),
+                         control2: CGPoint(x: p.x - r, y: p.y + length * 0.7))
+            ctx.strokePath()
+        }
+        ctx.restoreGState()
+
+        // 4. A small glint on each droplet so they read as water, not holes.
+        for (p, r) in drops {
+            radialBlob(in: ctx,
+                       center: CGPoint(x: p.x - r * 0.3, y: p.y - r * 0.35),
+                       radius: r * 0.45,
+                       stops: [(UIColor.white.withAlphaComponent(0.55), 0),
+                               (UIColor.white.withAlphaComponent(0), 1)])
+        }
+    }
+
+    /// Out-of-focus snowflakes right in front of the lens: a few huge, soft
+    /// flakes up close and many small, crisper ones further away.
+    private static func drawSnow(in ctx: CGContext, size: CGSize, k: CGFloat) {
+        let w = size.width, h = size.height
+        let minDim = min(w, h)
+
+        // Faint winter-air haze so the flakes sit in the scene.
+        ctx.setFillColor(UIColor(red: 0.90, green: 0.94, blue: 1, alpha: 0.06 + 0.06 * k).cgColor)
+        ctx.fill(CGRect(origin: .zero, size: size))
+
+        var rng = SeededRandom(seed: 0x5A0)
+        let count = Int(70 + 110 * k)
+        // Generate all flakes first, then draw far → near so close ones sit on top.
+        var flakes: [(CGPoint, CGFloat)] = (0..<count).map { _ in
+            (CGPoint(x: rng.next() * w, y: rng.next() * h), rng.next())
+        }
+        flakes.sort { $0.1 < $1.1 }
+
+        for (p, depth) in flakes {
+            let near = depth * depth * depth            // few big ones, many small
+            let radius = minDim * (0.004 + 0.085 * near)
+            let alpha = 0.92 - 0.45 * near              // close flakes are see-through
+            let solid = 0.55 - 0.40 * near              // ... and much softer
+            radialBlob(in: ctx, center: p, radius: radius,
+                       stops: [(UIColor.white.withAlphaComponent(alpha), 0),
+                               (UIColor.white.withAlphaComponent(alpha * 0.85), solid),
+                               (UIColor.white.withAlphaComponent(0), 1)])
         }
     }
 
